@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="description" content="How many universities can you name in 5 minutes? Play the Institution Quiz and test your knowledge." />
+  <title>Top Institutions Quiz</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0a0f; --surface: #13131a; --border: rgba(255,255,255,0.07);
+      --text: #f0f0f0; --muted: #888; --accent: #c9a84c;
+      --success-bg: rgba(52,199,89,0.12); --success-text: #34c759;
+      --error-bg: rgba(255,59,48,0.12);   --error-text: #ff3b30;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 0.75rem; }
+    .container { width: 100%; max-width: 1200px; max-height: 98vh; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 1rem; display: flex; flex-direction: column; gap: 0.6rem; overflow: hidden; }
+    header { display: flex; align-items: center; gap: 0.75rem; }
+    .back-btn { text-decoration: none; color: var(--muted); font-size: 0.8rem; display: flex; align-items: center; gap: 0.3rem; transition: color 0.15s; white-space: nowrap; }
+    .back-btn:hover { color: var(--accent); }
+    .header-title { display: flex; align-items: center; gap: 0.5rem; flex: 1; }
+    .country-flag { font-size: 1.4rem; }
+    h1 { font-family: 'Playfair Display', serif; font-size: 1.1rem; font-weight: 700; }
+    .top-row { display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap; }
+    .game-info { display: flex; gap: 1.25rem; align-items: center; padding: 0.4rem 0.8rem; background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 8px; }
+    .info-label { font-size: 0.65rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+    .info-value { font-weight: 600; color: var(--accent); font-size: 1rem; }
+    .input-section { display: flex; gap: 0.4rem; align-items: center; flex: 1; min-width: 300px; }
+    input#answer { flex: 1; padding: 0.45rem 0.75rem; font-size: 0.85rem; font-family: 'DM Sans', sans-serif; background: rgba(255,255,255,0.05); border: 1px solid var(--border); border-radius: 6px; color: var(--text); outline: none; transition: border-color 0.15s; }
+    input#answer:focus { border-color: rgba(201,168,76,0.5); }
+    input#answer::placeholder { color: var(--muted); }
+    button { padding: 0.4rem 0.9rem; font-size: 0.75rem; font-family: 'DM Sans', sans-serif; font-weight: 500; border-radius: 6px; border: none; cursor: pointer; transition: opacity 0.15s, transform 0.1s; white-space: nowrap; }
+    button:hover { opacity: 0.88; } button:active { transform: scale(0.97); }
+    #checkButton { background: var(--accent); color: #0a0a0f; }
+    #giveUpButton { background: rgba(255,59,48,0.15); color: #ff3b30; border: 1px solid rgba(255,59,48,0.25); }
+    .message { display: none; padding: 0.35rem 0.7rem; border-radius: 6px; font-weight: 500; font-size: 0.82rem; }
+    .message.success { background: var(--success-bg); color: var(--success-text); display: block; }
+    .message.error   { background: var(--error-bg);   color: var(--error-text);   display: block; }
+    .grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 0.35rem; flex: 1; overflow: auto; padding: 0.2rem; }
+    .grid-cell { background: rgba(255,255,255,0.04); border: 1px solid var(--border); border-radius: 5px; min-height: 46px; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 0.6rem; padding: 0.2rem; color: var(--muted); transition: background 0.3s, color 0.3s, border-color 0.3s; }
+    .grid-cell.filled { background: rgba(201,168,76,0.15); border-color: rgba(201,168,76,0.4); color: var(--accent); font-weight: 500; }
+    .grid-cell.missing { background: var(--error-bg); border-color: rgba(255,59,48,0.25); color: var(--error-text); }
+    .game-over { display: none; padding: 1rem; background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 8px; text-align: center; gap: 0.5rem; flex-direction: column; align-items: center; }
+    .game-over.active { display: flex; }
+    .game-over h2 { font-family: 'Playfair Display', serif; font-size: 1.3rem; }
+    .final-score { font-size: 2rem; color: var(--accent); font-weight: 700; font-family: 'Playfair Display', serif; }
+    .game-over-note { font-size: 0.78rem; color: var(--muted); }
+    .game-over-btns { display: flex; gap: 0.5rem; }
+    #restartButton { background: var(--accent); color: #0a0a0f; padding: 0.5rem 1.5rem; font-size: 0.85rem; }
+    #homeButton { background: rgba(255,255,255,0.07); color: var(--text); padding: 0.5rem 1.5rem; font-size: 0.85rem; }
+  </style>
+   <!-- Vercel Analytics -->
+  <script defer src="/_vercel/insights/script.js"></script>
+  <script defer src="/_vercel/speed-insights/script.js"></script>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <a class="back-btn" href="index.html">← Back</a>
+      <div class="header-title">
+        <span class="country-flag" id="countryFlag"></span>
+        <h1 id="pageTitle">Top 100 Institution Quiz</h1>
+      </div>
+    </header>
+    <div class="top-row">
+      <div class="game-info">
+        <div><div class="info-label">Time Left</div><div class="info-value" id="timer">300s</div></div>
+        <div><div class="info-label">Score</div><div class="info-value"><span id="score">0</span>/<span id="total">100</span></div></div>
+      </div>
+      <div class="input-section">
+        <input id="answer" type="text" placeholder="Type an institution name..." autocomplete="off" />
+        <button id="checkButton" type="button">Check</button>
+        <button id="giveUpButton" type="button">Give Up</button>
+      </div>
+    </div>
+    <div class="message" id="message"></div>
+    <div class="grid" id="grid" aria-live="polite"></div>
+    <div class="game-over" id="gameOver">
+      <h2>Game Over</h2>
+      <div class="final-score" id="finalScore">0/100</div>
+      <div class="game-over-note" id="saveNote"></div>
+      <div class="game-over-btns">
+        <button id="restartButton" type="button">Play Again</button>
+        <button id="homeButton" type="button" onclick="window.location.href='index.html'">Home</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API = " ";
+    const COUNTRY_META = {
+  uk: { name: 'United Kingdom', flag: 'https://flagcdn.com/w80/gb.png' },
+  us: { name: 'United States',  flag: 'https://flagcdn.com/w80/us.png' },
+  cn: { name: 'China',          flag: 'https://flagcdn.com/w80/cn.png' },
+  jp: { name: 'Japan',          flag: 'https://flagcdn.com/w80/jp.png' },
+  de: { name: 'Germany',        flag: 'https://flagcdn.com/w80/de.png' },
+  in: { name: 'India',          flag: 'https://flagcdn.com/w80/in.png' },
+};
+
+    const params  = new URLSearchParams(window.location.search);
+    const country = params.get('country') || 'uk';
+    const meta    = COUNTRY_META[country] || COUNTRY_META.uk;
+
+    // Get or create persistent anon ID
+    function getAnonId() {
+      let id = localStorage.getItem('anonId');
+      if (!id) { id = crypto.randomUUID(); localStorage.setItem('anonId', id); }
+      return id;
+    }
+
+    const flagEl = document.getElementById('countryFlag');
+    flagEl.innerHTML = `<img src="${meta.flag}" alt="${meta.name} flag" style="height:1.4rem;border-radius:3px;vertical-align:middle;">`;
+    document.getElementById('pageTitle').textContent   = `${meta.name} — Top 100 Institutions Quiz`;
+    document.title = `${meta.name} Top 100 Institutions Quiz`;
+
+    const answerInput   = document.getElementById('answer');
+    const checkButton   = document.getElementById('checkButton');
+    const giveUpButton  = document.getElementById('giveUpButton');
+    const messageDiv    = document.getElementById('message');
+    const timerDisplay  = document.getElementById('timer');
+    const scoreDisplay  = document.getElementById('score');
+    const totalDisplay  = document.getElementById('total');
+    const gridDiv       = document.getElementById('grid');
+    const gameOverDiv   = document.getElementById('gameOver');
+    const finalScoreDiv = document.getElementById('finalScore');
+    const restartButton = document.getElementById('restartButton');
+    const inputSection  = document.querySelector('.input-section');
+
+    let institutions = [];
+    let timeLeft = 300, score = 0;
+    let foundInstitutions = new Set();
+    let gameActive = false;
+    let gameEnding = false;
+    let timerInterval = null;
+
+    async function loadInstitutions() {
+    try {
+        const res  = await fetch(`${API}/api/institutions?country=${country}`);
+        if (!res.ok) throw new Error();
+        const data = await res.json();
+        institutions = data.institutions;
+        totalDisplay.textContent = institutions.length;
+        initializeGrid();
+        gameActive = true; // set BEFORE startTimer
+        startTimer();
+    } catch {
+        gridDiv.innerHTML = `<p style="color:var(--error-text);padding:1rem">Failed to load institutions. Is the backend running?</p>`;
+    }
+    }
+
+    function initializeGrid() {
+      gridDiv.innerHTML = '';
+      institutions.forEach((_, i) => {
+        const cell = document.createElement('div');
+        cell.className = 'grid-cell';
+        cell.id = `cell-${i}`;
+        gridDiv.appendChild(cell);
+      });
+    }
+
+    function startTimer() {
+      timerDisplay.textContent = `${timeLeft}s`;
+      timerInterval = setInterval(() => {
+        timeLeft--;
+        timerDisplay.textContent = `${timeLeft}s`;
+        if (timeLeft <= 0) endGame();
+      }, 1000);
+    }
+
+    function showMessage(text, type = 'error') {
+      messageDiv.textContent = text;
+      messageDiv.className = `message ${type}`;
+      setTimeout(() => { messageDiv.className = 'message'; }, 2000);
+    }
+
+    async function checkAnswer() {
+      if (!gameActive) return;
+      const answer = answerInput.value.trim();
+      if (!answer) { showMessage('Type a university name first.', 'error'); return; }
+      try {
+        const res  = await fetch(`${API}/api/check`, { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ answer, country }) });
+        if (!res.ok) throw new Error();
+        const data = await res.json();
+        answerInput.value = '';
+        if (data.correct) {
+          const matched = data.answer;
+          if (foundInstitutions.has(matched.toLowerCase())) {
+            showMessage('Already found!', 'error');
+          } else {
+            foundInstitutions.add(matched.toLowerCase());
+            score++;
+            scoreDisplay.textContent = score;
+            const idx = institutions.findIndex(u => u.toLowerCase() === matched.toLowerCase());
+            if (idx !== -1) {
+              const cell = document.getElementById(`cell-${idx}`);
+              cell.textContent = institutions[idx];
+              cell.classList.add('filled');
+            }
+            showMessage(`✓ ${matched}`, 'success');
+            if (score === institutions.length) endGame();
+          }
+        } else {
+          showMessage(data.message || 'Not found.', 'error');
+        }
+      } catch {
+        showMessage('Error connecting to backend.', 'error');
+      }
+    }
+
+    async function endGame() {
+      if (!gameActive) return;  // prevent double calls
+      gameEnding = true;
+      gameActive = false;
+      clearInterval(timerInterval);
+      timerInterval = null;
+      answerInput.blur();
+      institutions.forEach((name, i) => {
+        const cell = document.getElementById(`cell-${i}`);
+        if (!cell.classList.contains('filled')) {
+          cell.textContent = name;
+          cell.classList.add('missing');
+        }
+      });
+      inputSection.style.display = 'none';
+      gameOverDiv.classList.add('active');
+      finalScoreDiv.textContent = `${score}/${institutions.length}`;
+
+      // Save score using anon ID
+      try {
+        await fetch(`${API}/api/scores`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+                    anon_id: getAnonId(),
+                    country,
+                    score,
+                    total: institutions.length,
+                    timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+                    screen_width: window.screen.width
+                })
+        });
+        document.getElementById('saveNote').textContent = 'Score saved — view your history on the home page';
+      } catch {
+        document.getElementById('saveNote').textContent = '';
+      }
+    }
+
+    function restartGame() {
+        if (timerInterval) clearInterval(timerInterval); // clear any stray timer
+        timerInterval = null;
+        timeLeft = 300; score = 0;
+        foundInstitutions.clear();
+        answerInput.value = '';
+        inputSection.style.display = 'flex';
+        gameOverDiv.classList.remove('active');
+        scoreDisplay.textContent = '0';
+        timerDisplay.textContent = '180s';
+        initializeGrid();
+        gameActive = true; // set BEFORE startTimer so the guard works immediately
+        startTimer();
+    }
+
+    checkButton.addEventListener('click', e => {
+      e.preventDefault();
+      checkAnswer();
+    });
+    answerInput.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); checkAnswer(); } });
+    giveUpButton.addEventListener('click', e => {
+      e.preventDefault();
+      endGame();
+    });
+    restartButton.addEventListener('click', e => {
+      e.preventDefault();
+      restartGame();
+    });
+
+    loadInstitutions();
+  </script>
+</body>
+</html>

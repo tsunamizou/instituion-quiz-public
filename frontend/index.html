@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="description" content="How many universities can you name in 5 minutes? Play the Top 100 Institutions Quiz and test your knowledge." />
+  <title>Institution Quiz</title>
+  <title>Top Institutions Quiz</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+   <!-- Vercel Analytics -->
+  <script defer src="/_vercel/insights/script.js"></script>
+  <script defer src="/_vercel/speed-insights/script.js"></script>
+
+  <style>
+    :root {
+      --bg: #0a0a0f; --surface: #13131a; --border: rgba(255,255,255,0.07);
+      --text: #f0f0f0; --muted: #888; --accent: #c9a84c;
+      --error: #ff3b30;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 2rem; }
+    body::before { content: ''; position: fixed; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 800px; height: 800px; background: radial-gradient(circle, rgba(201,168,76,0.06) 0%, transparent 70%); pointer-events: none; }
+
+    /* Top bar */
+    .topbar { width: 100%; max-width: 900px; display: flex; justify-content: flex-end; margin-bottom: 1rem; animation: fadeDown 0.5s ease both; }
+    .btn-sm { padding: 0.3rem 0.8rem; font-size: 0.75rem; font-family: 'DM Sans', sans-serif; font-weight: 500; border-radius: 6px; border: 1px solid var(--border); cursor: pointer; transition: opacity 0.15s; background: rgba(255,255,255,0.05); color: var(--text); }
+    .btn-sm:hover { opacity: 0.8; }
+
+    /* Header */
+    header { text-align: center; margin-bottom: 3rem; animation: fadeDown 0.7s ease both; }
+    .eyebrow { font-size: 0.7rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--accent); margin-bottom: 0.75rem; }
+    h1 { font-family: 'Playfair Display', serif; font-size: clamp(2.2rem, 5vw, 3.5rem); font-weight: 900; }
+    h1 span { color: var(--accent); }
+    .subtitle { margin-top: 0.75rem; color: var(--muted); font-size: 0.95rem; font-weight: 300; }
+
+    /* Country grid */
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.25rem; width: 100%; max-width: 900px; }
+    .card { position: relative; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 2rem 1.5rem; cursor: pointer; text-decoration: none; color: inherit; display: flex; flex-direction: column; align-items: center; gap: 0.75rem; transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease; animation: fadeUp 0.6s ease both; overflow: hidden; }
+    .card:nth-child(1){animation-delay:.1s} .card:nth-child(2){animation-delay:.18s} .card:nth-child(3){animation-delay:.26s} .card:nth-child(4){animation-delay:.34s} .card:nth-child(5){animation-delay:.42s}
+    .card::after { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 50% 0%, rgba(201,168,76,0.08), transparent 60%); opacity: 0; transition: opacity 0.3s ease; }
+    .card:hover { transform: translateY(-4px); border-color: rgba(201,168,76,0.4); box-shadow: 0 12px 40px rgba(0,0,0,0.4); }
+    .card:hover::after { opacity: 1; }
+    .flag { font-size: 3.2rem; line-height: 1; transition: transform 0.2s ease; }
+    .card:hover .flag { transform: scale(1.1); }
+    .country-name { font-family: 'Playfair Display', serif; font-size: 1.15rem; font-weight: 700; }
+    .play-count { font-size: 0.72rem; color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; }
+    .arrow { position: absolute; bottom: 1rem; right: 1.25rem; font-size: 0.85rem; color: var(--accent); opacity: 0; transform: translateX(-4px); transition: opacity 0.2s, transform 0.2s; }
+    .card:hover .arrow { opacity: 1; transform: translateX(0); }
+
+    /* Scores modal */
+    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(4px); align-items: center; justify-content: center; z-index: 100; }
+    .modal-overlay.open { display: flex; }
+    .modal { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 2rem; width: 100%; max-width: 480px; animation: fadeUp 0.25s ease both; }
+    .modal h2 { font-family: 'Playfair Display', serif; font-size: 1.4rem; margin-bottom: 1.25rem; }
+    .scores-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.6rem; margin-bottom: 1.25rem; }
+    .score-card { background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 8px; padding: 0.75rem 0.5rem; text-align: center; }
+    .score-flag { font-size: 1.6rem; }
+    .score-best { font-size: 1.1rem; font-weight: 700; color: var(--accent); font-family: 'Playfair Display', serif; }
+    .score-label { font-size: 0.65rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+    .history-title { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 0.5rem; }
+    .history-list { max-height: 200px; overflow-y: auto; display: flex; flex-direction: column; gap: 0.35rem; }
+    .history-row { display: flex; justify-content: space-between; align-items: center; padding: 0.35rem 0.5rem; background: rgba(255,255,255,0.03); border-radius: 5px; font-size: 0.78rem; }
+    .h-country { color: var(--muted); }
+    .h-score { color: var(--accent); font-weight: 600; }
+    .h-date { color: var(--muted); font-size: 0.7rem; }
+    .modal-actions { display: flex; justify-content: flex-end; margin-top: 1rem; }
+    .btn { padding: 0.45rem 1.1rem; font-size: 0.82rem; font-family: 'DM Sans', sans-serif; font-weight: 500; border-radius: 6px; border: 1px solid var(--border); cursor: pointer; background: rgba(255,255,255,0.05); color: var(--text); transition: opacity 0.15s; }
+    .btn:hover { opacity: 0.8; }
+
+    @keyframes fadeDown { from{opacity:0;transform:translateY(-16px)} to{opacity:1;transform:translateY(0)} }
+    @keyframes fadeUp   { from{opacity:0;transform:translateY(20px)}  to{opacity:1;transform:translateY(0)} }
+  </style>
+</head>
+<body>
+
+  <div class="topbar">
+    <button class="btn-sm" onclick="openScores()">My Scores</button>
+  </div>
+
+  <header>
+    <p class="eyebrow">Based on research output between 2021 and 2025</p>
+    <h1>Top 100 Institutions <span>Quiz</span></h1>
+    <p class="subtitle">Select a country and name as many institutions as you can</p>
+  </header>
+
+  <div class="grid">
+    <a class="card" href="quiz.html?country=uk">
+      <img class="flag" src="https://flagcdn.com/w80/gb.png" alt="UK flag" />
+      <div class="country-name">United Kingdom</div>
+      <div class="play-count" id="plays-uk">Loading…</div>
+      <span class="arrow">→</span>
+    </a>
+    <a class="card" href="quiz.html?country=us">
+      <img class="flag" src="https://flagcdn.com/w80/us.png" alt="US flag" />
+      <div class="country-name">United States</div>
+      <div class="play-count" id="plays-us">Loading…</div>
+      <span class="arrow">→</span>
+    </a>
+    <a class="card" href="quiz.html?country=cn">
+      <img class="flag" src="https://flagcdn.com/w80/cn.png" alt="China flag" />
+      <div class="country-name">China</div>
+      <div class="play-count" id="plays-cn">Loading…</div>
+      <span class="arrow">→</span>
+    </a>
+    <a class="card" href="quiz.html?country=jp">
+      <img class="flag" src="https://flagcdn.com/w80/jp.png" alt="Japan flag" />
+      <div class="country-name">Japan</div>
+      <div class="play-count" id="plays-jp">Loading…</div>
+      <span class="arrow">→</span>
+    </a>
+    <a class="card" href="quiz.html?country=de">
+      <img class="flag" src="https://flagcdn.com/w80/de.png" alt="Germany flag" />
+      <div class="country-name">Germany</div>
+      <div class="play-count" id="plays-de">Loading…</div>
+      <span class="arrow">→</span>
+    </a>
+    <a class="card" href="quiz.html?country=in">
+      <img class="flag" src="https://flagcdn.com/w80/in.png" alt="India flag" />
+      <div class="country-name">India</div>
+      <div class="play-count" id="plays-in">Loading…</div>
+      <span class="arrow">→</span>
+    </a>
+  </div>
+
+  <!-- Scores modal -->
+  <div class="modal-overlay" id="scoresModal">
+    <div class="modal">
+      <h2>My Scores</h2>
+      <div class="scores-grid" id="scoresGrid"></div>
+      <div class="history-title">Recent Games</div>
+      <div class="history-list" id="historyList"></div>
+      <div class="modal-actions">
+        <button class="btn" onclick="closeScores()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API = " ";
+    const FLAGS = {
+    uk: '<img src="https://flagcdn.com/w40/gb.png" style="height:1.4rem;border-radius:3px;vertical-align:middle;">',
+    us: '<img src="https://flagcdn.com/w40/us.png" style="height:1.4rem;border-radius:3px;vertical-align:middle;">',
+    cn: '<img src="https://flagcdn.com/w40/cn.png" style="height:1.4rem;border-radius:3px;vertical-align:middle;">',
+    jp: '<img src="https://flagcdn.com/w40/jp.png" style="height:1.4rem;border-radius:3px;vertical-align:middle;">',
+    de: '<img src="https://flagcdn.com/w40/de.png" style="height:1.4rem;border-radius:3px;vertical-align:middle;">',
+    in: '<img src="https://flagcdn.com/w40/in.png" style="height:1.4rem;border-radius:3px;vertical-align:middle;">',
+    };
+    const NAMES = { uk:'UK', us:'US', cn:'China', jp:'Japan', de:'Germany', in:'India' };
+
+    // Generate or retrieve a persistent anonymous ID for this browser
+    function getAnonId() {
+      let id = localStorage.getItem('anonId');
+      if (!id) {
+        id = crypto.randomUUID();
+        localStorage.setItem('anonId', id);
+      }
+      return id;
+    }
+    getAnonId(); // ensure ID exists on page load
+
+    // Load global play counts
+    async function loadPlays() {
+      try {
+        const res  = await fetch(`${API}/api/plays`);
+        const data = await res.json();
+        for (const [country, count] of Object.entries(data.plays)) {
+          const el = document.getElementById(`plays-${country}`);
+          if (el) el.textContent = `${count.toLocaleString()} ${count === 1 ? 'play' : 'plays'}`;
+        }
+        // Countries not yet in DB default to 0
+        ['uk','us','cn','jp','de','in'].forEach(c => {
+          const el = document.getElementById(`plays-${c}`);
+          if (el && el.textContent === 'Loading…') el.textContent = '0 plays';
+        });
+      } catch {
+        ['uk','us','cn','jp','de','in'].forEach(c => {
+          const el = document.getElementById(`plays-${c}`);
+          if (el) el.textContent = '';
+        });
+      }
+    }
+
+    // Scores modal
+    async function openScores() {
+      document.getElementById('scoresModal').classList.add('open');
+      const anonId = getAnonId();
+      try {
+        const res  = await fetch(`${API}/api/scores/${anonId}`);
+        const data = await res.json();
+
+        // Best per country
+        const bestsMap = {};
+        data.bests.forEach(b => bestsMap[b.country] = b);
+        document.getElementById('scoresGrid').innerHTML = ['uk','us','cn','jp','de','in'].map(c => {
+          const b = bestsMap[c];
+          return `<div class="score-card">
+            <div class="score-flag">${FLAGS[c]}</div>
+            <div class="score-best">${b ? `${b.best}/${b.total}` : '—'}</div>
+            <div class="score-label">${NAMES[c]}</div>
+          </div>`;
+        }).join('');
+
+        // History
+        document.getElementById('historyList').innerHTML = data.history.length
+          ? data.history.map(h => `
+              <div class="history-row">
+                <span class="h-country">${FLAGS[h.country]} ${NAMES[h.country]}</span>
+                <span class="h-score">${h.score}/${h.total}</span>
+                <span class="h-date">${new Date(h.played_at).toLocaleDateString()}</span>
+              </div>`).join('')
+          : '<p style="color:var(--muted);font-size:0.8rem;padding:0.5rem 0">No games played yet on this device.</p>';
+      } catch {
+        document.getElementById('scoresGrid').innerHTML = '<p style="color:var(--error);font-size:0.8rem">Failed to load scores.</p>';
+      }
+    }
+
+    function closeScores() { document.getElementById('scoresModal').classList.remove('open'); }
+
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeScores(); });
+
+    loadPlays();
+  </script>
+</body>
+</html>
